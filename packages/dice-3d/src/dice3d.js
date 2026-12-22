@@ -465,8 +465,8 @@ export class Dice3D {
       this.gl.viewport(0, 0, pixelW, pixelH);
       const aspect = pixelW / pixelH;
       this.projMat = mat4Perspective((38 * Math.PI) / 180, aspect, 0.1, 30);
-      // Adjust camera slightly for wide or narrow aspect ratios so the die always fills frame crisply
-      const camDist = aspect < 1 ? 4.15 / Math.max(0.55, aspect) : 4.15;
+      // Scale camera distance smoothly for narrow containers so the die never clips or stretches
+      const camDist = aspect < 1 ? 4.15 / Math.max(0.25, aspect) : 4.15;
       this.cameraPos = [0, 0, camDist];
       this.viewMat = mat4LookAt(this.cameraPos, [0, 0, 0], [0, 1, 0]);
       if (bucketChanged) {

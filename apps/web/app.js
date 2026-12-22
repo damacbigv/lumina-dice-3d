@@ -18,7 +18,7 @@
     textColor: '#f7f1e3',
     finish: 'glossy',
     faceStyle: 'pips',
-    size: 280,
+    size: window.innerWidth <= 560 ? 220 : 280,
     sound: true,
     shadow: true,
     autoRotate: false,
@@ -258,6 +258,13 @@
     const isLight = document.body.classList.toggle('theme-light');
     themeIconSun.classList.toggle('hidden', isLight);
     themeIconMoon.classList.toggle('hidden', !isLight);
+    try {
+      if (window.LuminaNativeBridge && typeof window.LuminaNativeBridge.setTheme === 'function') {
+        window.LuminaNativeBridge.setTheme(isLight);
+      }
+    } catch {
+      // Ignore bridge errors in standard browsers
+    }
   });
 
   // --- QUICK DRAW TRAY ---
