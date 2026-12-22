@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Lumina Dice — Embeddable 3D Dice Studio</title>
+  <meta name="description" content="Configure, spin, scale, and embed crisp 3D WebGL dice (D2–D100) into any web app, Android app, or standalone game." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23191b20'/%3E%3Cpolygon points='16,4 27,10 27,22 16,28 5,22 5,10' fill='%23b83227' stroke='%23cfa15a' stroke-width='1.5' stroke-linejoin='round'/%3E%3Cpolyline points='5,10 16,16 27,10' fill='none' stroke='%23f7f1e3' stroke-width='1.4'/%3E%3Cline x1='16' y1='16' x2='16' y2='28' stroke='%23f7f1e3' stroke-width='1.4'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+            <polygon points="12 2 21 7 21 17 12 22 3 17 3 7" />
+            <polyline points="3 7 12 12 21 7" />
+            <line x1="12" y1="12" x2="12" y2="22" />
+          </svg>
+        </span>
+        <span>Lumina Dice</span>
+      </div>
+
+      <nav class="nav-tabs" role="tablist" aria-label="App views">
+        <button id="tab-studio" class="nav-tab active" role="tab" aria-selected="true" data-view="studio">Studio</button>
+        <button id="tab-quick" class="nav-tab" role="tab" aria-selected="false" data-view="quick">Quick Draw</button>
+        <button id="tab-embed" class="nav-tab" role="tab" aria-selected="false" data-view="embed">Embed</button>
+      </nav>
+
+      <button id="theme-toggle" class="theme-btn" aria-label="Toggle studio light or dark backdrop" title="Toggle studio backdrop">
+        <svg id="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+        </svg>
+        <svg id="theme-icon-moon" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        </svg>
+      </button>
+    </header>
+
+    <main class="main-content">
+      <!-- STUDIO VIEW -->
+      <section id="view-studio" class="view active studio-layout" aria-label="3D Dice Studio">
+        <div class="stage-pane">
+          <div class="stage-header">
+            <h1 class="stage-title">3D Dice Studio</h1>
+            <div id="resolution-readout" class="stage-meta">D20 · 280px</div>
+          </div>
+
+          <div class="dice-arena">
+            <div id="studio-dice-frame" class="dice-frame">
+              <dice-3d
+                id="studio-dice"
+                sides="20"
+                color="#b83227"
+                text-color="#f7f1e3"
+                finish="glossy"
+                size="280"
+                sound="true"
+                shadow="true"
+                auto-rotate="false"
+                value="20"
+              ></dice-3d>
+            </div>
+          </div>
+
+          <div class="stage-footer">
+            <div class="roll-bar">
+              <div class="result-readout">
+                <span id="roll-result-value" class="result-number">20</span>
+                <span id="roll-result-die" class="result-die-label">d20</span>
+              </div>
+              <button id="roll-btn" class="btn-primary" type="button">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                  <polyline points="21 3 21 9 15 9" />
+                </svg>
+                <span>Roll Die</span>
+              </button>
+            </div>
+            <div class="gesture-hint">Tap or click die to spin · Drag to orbit · Flick to throw</div>
+            <div id="history-strip" class="history-strip" aria-label="Recent roll history"></div>
+          </div>
+        </div>
+
+        <aside class="controls-pane" aria-label="Dice configuration">
+          <div class="control-group">
+            <div class="control-header">
+              <span class="control-label">Sides</span>
+              <span id="sides-readout" class="control-value">20</span>
+            </div>
+            <div class="chip-grid sides-grid" id="sides-presets">
+              <button type="button" class="seg-btn" data-sides="4">D4</button>
+              <button type="button" class="seg-btn" data-sides="6">D6</button>
+              <button type="button" class="seg-btn" data-sides="8">D8</button>
+              <button type="button" class="seg-btn" data-sides="10">D10</button>
+              <button type="button" class="seg-btn" data-sides="12">D12</button>
+              <button type="button" class="seg-btn active" data-sides="20">D20</button>
+            </div>
+            <div class="custom-sides-row">
+              <label for="custom-sides-range">Custom (2–100)</label>
+              <input id="custom-sides-range" class="range-slider" type="range" min="2" max="100" value="20" />
+              <input id="custom-sides-input" class="number-input" type="number" min="2" max="100" value="20" aria-label="Custom side count" />
+            </div>
+          </div>
+
+          <div id="face-style-group" class="control-group hidden">
+            <div class="control-header">
+              <span class="control-label">D6 Face Style</span>
+            </div>
+            <div class="two-col" id="face-style-buttons">
+              <button type="button" class="seg-btn active" data-style="pips">Classic Pips</button>
+              <button type="button" class="seg-btn" data-style="numbers">Numerals</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <span class="control-label">Scale (Crisp Vector)</span>
+              <span id="size-readout" class="control-value">280 px</span>
+            </div>
+            <input id="size-slider" class="range-slider" type="range" min="56" max="420" step="2" value="280" aria-label="Die size in pixels" />
+            <div class="chip-grid presets-grid" id="size-presets">
+              <button type="button" class="seg-btn" data-size="80">XS</button>
+              <button type="button" class="seg-btn" data-size="160">SM</button>
+              <button type="button" class="seg-btn active" data-size="280">MD</button>
+              <button type="button" class="seg-btn" data-size="380">LG</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <span class="control-label">Material Finish</span>
+            </div>
+            <div class="chip-grid" id="finish-buttons">
+              <button type="button" class="seg-btn active" data-finish="glossy">Glossy</button>
+              <button type="button" class="seg-btn" data-finish="matte">Matte</button>
+              <button type="button" class="seg-btn" data-finish="metallic">Metallic</button>
+              <button type="button" class="seg-btn" data-finish="marble">Marble</button>
+              <button type="button" class="seg-btn" data-finish="pearl">Pearl</button>
+              <button type="button" class="seg-btn" data-finish="crystal">Crystal</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <span class="control-label">Color Palette</span>
+            </div>
+            <div class="swatch-row" id="color-swatches"></div>
+            <div class="color-pickers">
+              <label class="color-field" for="body-color-input">
+                <span>Body</span>
+                <input id="body-color-input" type="color" value="#b83227" />
+              </label>
+              <label class="color-field" for="text-color-input">
+                <span>Numbers</span>
+                <input id="text-color-input" type="color" value="#f7f1e3" />
+              </label>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <span class="control-label">Display &amp; Feel</span>
+            </div>
+            <div class="toggle-list">
+              <label class="toggle-row" for="toggle-sound">
+                <span>Sound effects</span>
+                <input id="toggle-sound" type="checkbox" checked />
+                <span class="switch"></span>
+              </label>
+              <label class="toggle-row" for="toggle-shadow">
+                <span>Contact shadow</span>
+                <input id="toggle-shadow" type="checkbox" checked />
+                <span class="switch"></span>
+              </label>
+              <label class="toggle-row" for="toggle-rotate">
+                <span>Idle orbit</span>
+                <input id="toggle-rotate" type="checkbox" />
+                <span class="switch"></span>
+              </label>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <!-- QUICK DRAW VIEW -->
+      <section id="view-quick" class="view quick-layout" aria-label="Standalone Quick Draw Dice Tray">
+        <div class="quick-header">
+          <div>
+            <h2 class="quick-title">Quick Draw Tray</h2>
+            <p class="quick-subtitle">Drop up to 6 independent 3D dice for fast tabletop or board-game rolls.</p>
+          </div>
+          <div class="quick-total-box">
+            <span class="quick-total-label">Total</span>
+            <span id="quick-total-value" class="quick-total-value">0</span>
+          </div>
+        </div>
+
+        <div class="preset-bar">
+          <div class="preset-chips" id="quick-presets">
+            <button type="button" class="seg-btn active" data-preset="20">1×D20</button>
+            <button type="button" class="seg-btn" data-preset="6,6">2×D6</button>
+            <button type="button" class="seg-btn" data-preset="6,6,6">3×D6</button>
+            <button type="button" class="seg-btn" data-preset="20,8">D20 + D8</button>
+            <button type="button" class="seg-btn" data-preset="4,6,8,10,12,20">RPG Set</button>
+            <button type="button" class="seg-btn" data-preset="100">D100</button>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="quick-add-btn" class="btn-secondary" type="button">+ Add Die</button>
+            <button id="quick-roll-all-btn" class="btn-primary" type="button">Roll All</button>
+          </div>
+        </div>
+
+        <div id="tray-grid" class="tray-grid"></div>
+      </section>
+
+      <!-- EMBED VIEW -->
+      <section id="view-embed" class="view embed-layout" aria-label="Developer Embedding Instructions">
+        <div class="embed-header">
+          <h2>Embed in Any Web or Mobile Game</h2>
+          <p>
+            Snippets below automatically mirror your current studio die (sides, color, ink, finish, and size).
+            Zero runtime dependencies, offline-ready, and crisp at any DPI.
+          </p>
+        </div>
+
+        <div class="embed-tabs" id="embed-tabs">
+          <button type="button" class="seg-btn active" data-lang="html">Web Component</button>
+          <button type="button" class="seg-btn" data-lang="esm">ES Module</button>
+          <button type="button" class="seg-btn" data-lang="react">React / Next.js</button>
+          <button type="button" class="seg-btn" data-lang="android">Android (Java)</button>
+          <button type="button" class="seg-btn" data-lang="ios">iOS (Swift)</button>
+        </div>
+
+        <div class="code-card">
+          <div class="code-card-header">
+            <span id="embed-filename">index.html</span>
+            <button id="copy-code-btn" class="copy-btn" type="button">Copy snippet</button>
+          </div>
+          <pre><code id="embed-code-block"></code></pre>
+        </div>
+
+        <div class="embed-notes">
+          <div class="note-item">
+            <h3>Lossless Scaling</h3>
+            <p>A built-in <code>ResizeObserver</code> scales the WebGL buffer by <code>devicePixelRatio</code> and regenerates engraved mask atlases dynamically.</p>
+          </div>
+          <div class="note-item">
+            <h3>Multiplayer Ready</h3>
+            <p>Pass a target number to <code>dice.roll(17)</code> so your game server stays authoritative while the animation lands physically on 17.</p>
+          </div>
+          <div class="note-item">
+            <h3>Offline Mobile APK</h3>
+            <p>Bundle <code>dice-3d.umd.js</code> inside Android assets or iOS app bundle — no CDN, no external textures, no CORS errors.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="./dice-3d.umd.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

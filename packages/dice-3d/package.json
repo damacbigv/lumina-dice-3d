@@ -1,0 +1,30 @@
+{
+  "name": "lumina-dice-3d",
+  "version": "1.0.0",
+  "description": "High-quality, zero-dependency, resolution-independent 3D WebGL dice library and <dice-3d> Web Component.",
+  "type": "module",
+  "main": "./dist/dice-3d.umd.js",
+  "module": "./dist/dice-3d.js",
+  "types": "./dist/dice-3d.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/dice-3d.d.ts",
+      "import": "./dist/dice-3d.js",
+      "default": "./dist/dice-3d.umd.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "keywords": [
+    "dice",
+    "3d",
+    "webgl",
+    "web-component",
+    "tabletop",
+    "rpg",
+    "d20",
+    "game"
+  ],
+  "license": "MIT"
+}

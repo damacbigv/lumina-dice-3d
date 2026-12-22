@@ -1,0 +1,8 @@
+# Build intermediates
+apps/android/build/
+apps/android/assets/www/
+node_modules/
+.DS_Store
+*.log
+*.keystore
+*.idsig
